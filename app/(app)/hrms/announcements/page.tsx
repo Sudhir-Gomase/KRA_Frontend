@@ -6,7 +6,6 @@ import { announcementsApi, departmentsApi } from '@/lib/api'
 import { Megaphone, Plus, Calendar, Bell, Shield, Users, Building, Info, AlertTriangle, Trash2, CheckCircle2, X, RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import toast from 'react-hot-toast'
-import { motion, AnimatePresence } from 'framer-motion'
 
 export default function AnnouncementsPage() {
   const qc = useQueryClient()
@@ -57,18 +56,18 @@ export default function AnnouncementsPage() {
 
   return (
     <div className="space-y-10">
-      <div className="flex items-center justify-between pb-8 border-b border-white/5">
+      <div className="flex items-center justify-between pb-6 border-b border-slate-200">
         <div className="space-y-1">
-          <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
-            <Megaphone className="w-8 h-8 text-indigo-400" /> Corporate Broadcasts
+          <h1 className="text-2xl font-semibold text-slate-900 flex items-center gap-3">
+            <Megaphone className="w-6 h-6 text-primary" /> Announcements
           </h1>
-          <p className="text-slate-500 text-sm font-medium">Distribute organization-wide communications and updates.</p>
+          <p className="text-slate-500 text-sm">Company and department level updates for employees.</p>
         </div>
         <button 
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-indigo-600 text-white text-xs font-black uppercase tracking-widest shadow-2xl shadow-indigo-600/30 hover:bg-indigo-500 transition-all"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-all shadow-sm"
         >
-          <Plus className="w-4 h-4" /> Initialize Broadcast
+          <Plus className="w-4 h-4" /> New announcement
         </button>
       </div>
 
@@ -79,37 +78,33 @@ export default function AnnouncementsPage() {
             ))
         ) : announcements?.length > 0 ? (
           announcements.map((a: any) => (
-            <motion.div 
+            <div 
               key={a.id} 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="group relative bg-[#14141e]/40 backdrop-blur-2xl border border-white/5 rounded-[32px] p-8 hover:border-white/10 transition-all duration-300 shadow-xl overflow-hidden"
+              className="group relative bg-white border border-slate-200 rounded-xl p-6 hover:border-primary/30 hover:shadow-md transition-all duration-200 overflow-hidden"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-              
               <div className="relative z-10 flex items-start justify-between">
                 <div className="flex items-start gap-6">
-                  <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shadow-inner shrink-0 mt-1">
+                  <div className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 mt-1">
                     {getPriorityIcon(a.priorityLevel)}
                   </div>
                   <div className="space-y-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-3">
-                        <h3 className="font-black text-xl text-white tracking-tight">{a.title}</h3>
+                        <h3 className="font-semibold text-base text-slate-900">{a.title}</h3>
                         <span className={cn(
-                            "text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest border shadow-inner",
-                            a.priorityLevel === 'URGENT' ? "bg-rose-500/10 border-rose-500/20 text-rose-400" :
-                            a.priorityLevel === 'HIGH' ? "bg-amber-500/10 border-amber-500/20 text-amber-400" :
-                            "bg-indigo-500/10 border-indigo-500/20 text-indigo-400"
+                            "text-[10px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wide border",
+                            a.priorityLevel === 'URGENT' ? "bg-rose-50 border-rose-200 text-rose-700" :
+                            a.priorityLevel === 'HIGH' ? "bg-amber-50 border-amber-200 text-amber-700" :
+                            "bg-slate-50 border-slate-200 text-slate-700"
                         )}>
                           {a.priorityLevel === 'URGENT' ? 'CRITICAL' : a.priorityLevel === 'HIGH' ? 'PRIORITY' : 'STANDARD'}
                         </span>
                       </div>
-                      <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                      <div className="flex items-center gap-4 text-[11px] text-slate-500">
                         <span className="flex items-center gap-1.5 leading-none"><Calendar className="w-3.5 h-3.5" /> {new Date(a.publishDate).toLocaleDateString()}</span>
-                        <div className="h-1 w-1 rounded-full bg-slate-700" />
-                        <span className="flex items-center gap-1.5 leading-none"><Shield className="w-3.5 h-3.5" /> BY {a.author?.firstName} {a.author?.lastName}</span>
-                        <div className="h-1 w-1 rounded-full bg-slate-700" />
+                        <div className="h-1 w-1 rounded-full bg-slate-300" />
+                        <span className="flex items-center gap-1.5 leading-none"><Shield className="w-3.5 h-3.5" /> {a.author?.firstName} {a.author?.lastName}</span>
+                        <div className="h-1 w-1 rounded-full bg-slate-300" />
                         <span className="flex items-center gap-1.5 leading-none">
                           {a.targetAudience === 'COMPANY' ? <Users className="w-3.5 h-3.5" /> : <Building className="w-3.5 h-3.5" />}
                           {a.targetAudience} {a.department?.name ? `(${a.department.name})` : ''}
@@ -117,28 +112,28 @@ export default function AnnouncementsPage() {
                       </div>
                     </div>
                     
-                    <div className="text-sm leading-relaxed text-slate-400 whitespace-pre-wrap max-w-4xl font-medium">
+                    <div className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap max-w-4xl">
                       {a.message}
                     </div>
                   </div>
                 </div>
                 <button 
                     onClick={() => { if(confirm('Remove this broadcast?')) deleteMutation.mutate(a.id) }}
-                    className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 opacity-0 group-hover:opacity-100 transition-all hover:bg-rose-500 hover:text-white"
+                    className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 opacity-0 group-hover:opacity-100 transition-all hover:bg-rose-500 hover:text-white"
                 >
                     <Trash2 className="w-5 h-5" />
                 </button>
               </div>
-            </motion.div>
+            </div>
           ))
         ) : (
-          <div className="py-24 text-center bg-white/5 border border-white/5 border-dashed rounded-[40px] flex flex-col items-center gap-6">
-             <div className="w-20 h-20 rounded-full bg-white/5 border border-white/10 flex items-center justify-center opacity-20 shadow-inner">
-                <Megaphone className="w-10 h-10 text-slate-500" />
+          <div className="py-16 text-center bg-white border border-dashed border-slate-200 rounded-2xl flex flex-col items-center gap-4">
+             <div className="w-16 h-16 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center">
+                <Megaphone className="w-8 h-8 text-slate-400" />
              </div>
              <div className="space-y-2">
-               <h3 className="font-black text-white text-xl uppercase tracking-widest">No Active Broadcasts</h3>
-               <p className="text-slate-500 text-sm font-medium max-w-sm mx-auto">
+               <h3 className="font-semibold text-slate-900 text-base">No announcements yet</h3>
+               <p className="text-slate-500 text-sm max-w-sm mx-auto">
                  Initialize your first organization-wide communication to keep the team synched.
                </p>
              </div>
@@ -146,98 +141,93 @@ export default function AnnouncementsPage() {
         )}
       </div>
 
-      <AnimatePresence>
-        {isModalOpen && (
+      {isModalOpen && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsModalOpen(false)} className="absolute inset-0 bg-black/60 backdrop-blur-md" />
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-[#14141e]/90 backdrop-blur-3xl border border-white/10 rounded-[40px] w-full max-w-2xl shadow-[0_0_80px_rgba(0,0,0,0.5)] overflow-hidden"
+            <div onClick={() => setIsModalOpen(false)} className="absolute inset-0 bg-black/40 backdrop-blur-md" />
+            <div 
+              className="relative bg-white border border-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden"
             >
-              <div className="flex items-center justify-between p-8 border-b border-white/5">
-                <h2 className="text-xl font-black text-white tracking-tight uppercase">Initialize Broadcast</h2>
-                <button onClick={() => setIsModalOpen(false)} className="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-slate-400 hover:text-white transition-all shadow-lg">
+              <div className="flex items-center justify-between p-8 border-b border-slate-100">
+                <h2 className="text-xl font-bold text-slate-900 tracking-tight uppercase">New announcement</h2>
+                <button onClick={() => setIsModalOpen(false)} className="p-2.5 rounded-2xl bg-slate-100 border border-slate-200 text-slate-500 hover:text-slate-700 transition-all">
                   <X className="w-6 h-6" />
                 </button>
               </div>
               <div className="p-8 space-y-6">
                  <div className="space-y-2.5">
-                   <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">BROADCAST TITLE</label>
+                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Title</label>
                    <input 
                      type="text" value={form.title} 
                      onChange={e => setForm({...form, title: e.target.value})}
                      placeholder="Enter concise headline"
-                     className="w-full px-5 py-4 rounded-2xl border border-white/10 bg-white/5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/40 transition-all font-medium shadow-inner" 
+                     className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary/40 transition-all font-medium" 
                    />
                  </div>
                  <div className="space-y-2.5">
-                   <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">CONTENT PAYLOAD</label>
+                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Message</label>
                    <textarea 
                      rows={4} value={form.message} 
                      onChange={e => setForm({...form, message: e.target.value})}
                      placeholder="Detailed message content..."
-                     className="w-full px-5 py-4 rounded-2xl border border-white/10 bg-white/5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/40 transition-all font-medium shadow-inner resize-none" 
+                     className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary/40 transition-all font-medium resize-none" 
                    />
                  </div>
                  <div className="grid grid-cols-2 gap-6">
                     <div className="space-y-2.5">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">DISTRIBUTION MATRIX</label>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Target audience</label>
                       <select 
                         value={form.targetAudience} 
                         onChange={e => setForm({...form, targetAudience: e.target.value})}
-                        className="w-full px-5 py-4 rounded-2xl border border-white/10 bg-white/5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all font-medium appearance-none shadow-inner"
+                        className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all font-medium"
                       >
-                         <option value="COMPANY" className="bg-[#1a1a2e]">ORGANIZATION-WIDE</option>
-                         <option value="DEPARTMENT" className="bg-[#1a1a2e]">DEPARTMENT-SPECIFIC</option>
-                         <option value="TEAM" className="bg-[#1a1a2e]">TEAM-SPECIFIC</option>
+                         <option value="COMPANY">Organization-wide</option>
+                         <option value="DEPARTMENT">Department-specific</option>
+                         <option value="TEAM">Team-specific</option>
                       </select>
                     </div>
                     <div className="space-y-2.5">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">PRIORITY PROTOCOL</label>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Priority</label>
                       <select 
                         value={form.priorityLevel} 
                         onChange={e => setForm({...form, priorityLevel: e.target.value})}
-                        className="w-full px-5 py-4 rounded-2xl border border-white/10 bg-white/5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all font-medium appearance-none shadow-inner"
+                        className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all font-medium"
                       >
-                         <option value="NORMAL" className="bg-[#1a1a2e]">STANDARD</option>
-                         <option value="HIGH" className="bg-[#1a1a2e]">PRIORITY</option>
-                         <option value="URGENT" className="bg-[#1a1a2e]">CRITICAL</option>
+                         <option value="NORMAL">Standard</option>
+                         <option value="HIGH">Priority</option>
+                         <option value="URGENT">Critical</option>
                       </select>
                     </div>
                  </div>
                  {form.targetAudience !== 'COMPANY' && (
-                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-2.5 pt-2">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">SELECT UNIT</label>
+                    <div className="space-y-2.5 pt-2">
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Target unit</label>
                       <select 
                         value={form.departmentId} 
                         onChange={e => setForm({...form, departmentId: e.target.value})}
-                        className="w-full px-5 py-4 rounded-2xl border border-white/10 bg-white/5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all font-medium appearance-none shadow-inner"
+                        className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all font-medium"
                       >
-                         <option value="" className="bg-[#1a1a2e]">-- SELECT TARGET UNIT --</option>
+                         <option value="">-- Select target unit --</option>
                          {depts?.map((d: any) => (
-                            <option key={d.id} value={d.id} className="bg-[#1a1a2e]">{d.name.toUpperCase()} [{d.type}]</option>
+                            <option key={d.id} value={d.id}>{d.name} [{d.type}]</option>
                          ))}
                       </select>
-                    </motion.div>
+                    </div>
                  )}
               </div>
-              <div className="p-8 border-t border-white/5 flex items-center justify-end gap-4">
-                 <button onClick={() => setIsModalOpen(false)} className="px-6 py-3 text-xs font-black text-slate-400 uppercase tracking-widest hover:text-white transition-colors">Cancel</button>
+              <div className="p-8 border-t border-slate-100 flex items-center justify-end gap-4">
+                 <button onClick={() => setIsModalOpen(false)} className="px-6 py-3 text-xs font-bold text-slate-500 uppercase tracking-widest hover:text-slate-700 transition-colors">Cancel</button>
                  <button 
                    onClick={() => createMutation.mutate(form)}
                    disabled={!form.title || !form.message || createMutation.isPending}
-                   className="px-8 py-3 rounded-2xl bg-indigo-600 text-white text-xs font-black uppercase tracking-widest shadow-2xl shadow-indigo-600/30 flex items-center gap-3 hover:bg-indigo-500 disabled:opacity-50 transition-all"
+                   className="px-8 py-3 rounded-2xl bg-primary text-white text-xs font-bold uppercase tracking-widest shadow-sm flex items-center gap-3 hover:bg-primary/90 disabled:opacity-50 transition-all"
                  >
                    {createMutation.isPending ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                    Broadcast
                  </button>
               </div>
-            </motion.div>
+            </div>
           </div>
         )}
-      </AnimatePresence>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { employeesApi, departmentsApi, positionsApi } from '@/lib/api'
 import {
@@ -10,10 +11,7 @@ import {
 } from 'lucide-react'
 import { cn, formatDate, getInitials, getStatusBadgeClass, downloadBlob } from '@/lib/utils'
 import toast from 'react-hot-toast'
-import { motion, AnimatePresence } from 'framer-motion'
 import { GlassCard } from '@/components/ui/glass-card'
-import { ModernTable } from '@/components/ui/modern-table'
-import type { ColumnsType } from 'antd/es/table'
 
 const StatusBadge = ({ status }: { status: string }) => (
   <span className={cn('inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider', getStatusBadgeClass(status))}>
@@ -28,6 +26,7 @@ export default function EmployeesPage() {
   const [deptFilter, setDeptFilter] = useState('')
   const [page, setPage] = useState(1)
   const [modalOpen, setModalOpen] = useState(false)
+  const [selectedEmp, setSelectedEmp] = useState<any>(null)
   const [editEmp, setEditEmp] = useState<any>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const LIMIT = 20
@@ -62,110 +61,18 @@ export default function EmployeesPage() {
   const employees = data?.data || []
   const meta = data?.meta || {}
 
-  const columns: ColumnsType<any> = [
-    {
-      title: 'ENTITY',
-      key: 'employee',
-      render: (_, emp) => (
-        <div className="flex items-center gap-4 group cursor-default">
-          <div className="relative w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 text-xs font-bold overflow-hidden">
-             {emp.avatar ? <img src={emp.avatar} alt="" className="w-full h-full object-cover" /> : getInitials(emp.firstName, emp.lastName)}
-          </div>
-          <div className="space-y-0.5">
-            <div className="font-bold text-[13px] text-slate-900 group-hover:text-primary transition-colors">
-              {emp.firstName} {emp.lastName}
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[9px] font-medium text-slate-500 uppercase tracking-wider">ID: {emp.employeeCode}</span>
-              <div className="w-1 h-1 rounded-full bg-slate-300" />
-              <span className="text-[9px] font-bold text-primary/70 uppercase">{emp.roles?.[0]?.replace('_', ' ')}</span>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'COMMUNICATION',
-      key: 'contact',
-      render: (_, emp) => (
-        <div className="flex flex-col gap-1.5">
-          {emp.email && (
-            <div className="flex items-center gap-2 text-[10px] font-medium text-slate-500">
-               <Mail className="w-3 h-3 text-slate-400" />
-               {emp.email}
-            </div>
-          )}
-          {emp.phone && (
-            <div className="flex items-center gap-2 text-[10px] font-medium text-slate-500">
-               <Phone className="w-3 h-3 text-slate-400" />
-               {emp.phone}
-            </div>
-          )}
-        </div>
-      ),
-    },
-    {
-      title: 'DEPLOYMENT',
-      key: 'deployment',
-      render: (_, emp) => (
-        <div className="space-y-1.5 text-[10px]">
-          <div className="text-slate-900 font-bold uppercase tracking-tight">{emp.department?.name || 'Unassigned'}</div>
-          <div className="text-slate-500 font-medium uppercase tracking-wider">{emp.position?.title || 'Active'}</div>
-        </div>
-      ),
-    },
-    {
-      title: 'SYNCHRONIZED',
-      dataIndex: 'dateOfJoining',
-      key: 'joined',
-      render: (date) => (
-        <div className="flex flex-col">
-           <span className="text-[11px] font-bold tabular-nums text-slate-900">
-             {formatDate(date)}
-           </span>
-           <span className="text-[8px] font-medium text-slate-400 uppercase mt-0.5">Joined</span>
-        </div>
-      ),
-    },
-    {
-      title: 'STATUS',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status) => <StatusBadge status={status} />,
-    },
-    {
-      title: 'PARAMETERS',
-      key: 'actions',
-      align: 'right',
-      render: (_, emp) => (
-        <div className="flex items-center justify-end gap-2">
-          <button 
-            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:text-primary hover:border-primary transition-all flex items-center justify-center bg-white"
-            title="View Details"
-          >
-            <Eye className="w-4 h-4" />
-          </button>
-          <button 
-            onClick={() => { setEditEmp(emp); setModalOpen(true) }}
-            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-600 transition-all flex items-center justify-center bg-white"
-            title="Edit Profile"
-          >
-            <Edit className="w-4 h-4" />
-          </button>
-          <button 
-            onClick={() => {
-              if (confirm(`Archive ${emp.firstName} ${emp.lastName}'s profile?`))
-                deleteMutation.mutate(emp.id)
-            }}
-            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-600 transition-all flex items-center justify-center bg-white"
-            title="Delete Profile"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
-        </div>
-      ),
-    },
-  ]
+  const searchParams = useSearchParams()
+  const focusId = searchParams.get('focus')
+
+  // अगर URL से focus id आये तो उसी employee का profile auto-open करें
+  useEffect(() => {
+    if (!focusId || !employees.length) return
+    const emp = employees.find((e: any) => e.id === focusId)
+    if (emp) {
+      setSelectedEmp(emp)
+      setModalOpen(true)
+    }
+  }, [focusId, employees])
 
   return (
     <div className="space-y-10 animate-in pb-12">
@@ -183,12 +90,25 @@ export default function EmployeesPage() {
         <div className="flex items-center gap-3 flex-wrap">
           <button 
             className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all"
+            onClick={async () => {
+              try {
+                const res = await employeesApi.export({
+                  search: search || undefined,
+                  status: statusFilter || undefined,
+                  departmentId: deptFilter || undefined,
+                })
+                downloadBlob(res.data, 'employees.xlsx')
+              } catch {
+                toast.error('Export failed')
+              }
+            }}
           >
             <Download className="w-4 h-4" /> Export
           </button>
           
           <button 
             className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all"
+            onClick={() => fileRef.current?.click()}
           >
             <Upload className="w-4 h-4" /> Import
           </button>
@@ -247,70 +167,274 @@ export default function EmployeesPage() {
         </div>
       </div>
 
-      {/* Persistence Table */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-      >
-        <ModernTable
-          columns={columns}
-          dataSource={employees}
-          loading={isLoading}
-          rowKey="id"
-          pagination={{
-            current: page,
-            pageSize: LIMIT,
-            total: meta.total,
-            onChange: (p) => setPage(p),
-            showSizeChanger: false,
-            className: "cyber-pagination mt-8"
-          }}
-        />
-      </motion.div>
-      
-      {/* Entity Configuration Modal */}
-      <AnimatePresence>
-        {modalOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <motion.div 
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl"
-            >
-               <div className="p-8 border-b border-slate-100 flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <h2 className="text-xl font-bold text-slate-900">Employee Profile</h2>
-                    <p className="text-xs font-medium text-slate-500">Update personnel details</p>
-                  </div>
-                  <button onClick={() => setModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors"><XCircle className="w-6 h-6" /></button>
-               </div>
-               <div className="p-10 text-center space-y-8">
-                  <div className="w-16 h-16 rounded-2xl bg-primary/5 border border-primary/10 flex items-center justify-center mx-auto">
-                     <Users className="w-8 h-8 text-primary" />
-                  </div>
-                  <div className="space-y-3">
-                    <p className="text-slate-600 font-medium text-base">
-                      The employee management interface is currently being optimized for a better experience.
-                    </p>
-                    <p className="text-slate-400 text-sm">
-                      {editEmp ? `Managing profile for ${editEmp.firstName} ${editEmp.lastName}` : 'Adding new team member'}
-                    </p>
-                  </div>
-                  <div className="pt-4">
-                    <button 
-                      onClick={() => setModalOpen(false)} 
-                      className="w-full py-3.5 rounded-xl bg-primary text-white font-bold text-sm shadow-sm hover:bg-primary/90 transition-all"
-                    >
-                      Close Interface
-                    </button>
-                  </div>
-               </div>
-            </motion.div>
+      {/* Employees Table - simple, fast HTML table */}
+      <GlassCard className="p-0 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Employee</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Contact</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Department / Role</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Joined</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Status</th>
+                <th className="px-4 py-3 text-right text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {employees.map((emp: any) => (
+                <tr key={emp.id} className="border-b border-slate-100 hover:bg-slate-50/80">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="relative w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 text-xs font-bold overflow-hidden">
+                        {emp.avatar ? <img src={emp.avatar} alt="" className="w-full h-full object-cover" /> : getInitials(emp.firstName, emp.lastName)}
+                      </div>
+                      <div className="space-y-0.5">
+                        <div className="font-semibold text-[13px] text-slate-900">
+                          {emp.firstName} {emp.lastName}
+                        </div>
+                        <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                          <span className="uppercase tracking-wider">ID: {emp.employeeCode}</span>
+                          <span className="w-1 h-1 rounded-full bg-slate-300" />
+                          <span className="uppercase font-semibold text-primary/70">{emp.roles?.[0]?.replace('_', ' ')}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-col gap-1 text-[11px] text-slate-600">
+                      {emp.email && (
+                        <div className="flex items-center gap-2">
+                          <Mail className="w-3 h-3 text-slate-400" />
+                          <span>{emp.email}</span>
+                        </div>
+                      )}
+                      {emp.phone && (
+                        <div className="flex items-center gap-2">
+                          <Phone className="w-3 h-3 text-slate-400" />
+                          <span>{emp.phone}</span>
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-[11px]">
+                    <div className="font-semibold text-slate-900 uppercase tracking-tight">
+                      {emp.department?.name || 'Unassigned'}
+                    </div>
+                    <div className="text-slate-500 font-medium uppercase tracking-wider">
+                      {emp.position?.title || 'Active'}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-[11px]">
+                    <div className="flex flex-col">
+                      <span className="font-semibold text-slate-900 tabular-nums">
+                        {formatDate(emp.dateOfJoining)}
+                      </span>
+                      <span className="text-[9px] text-slate-400 uppercase mt-0.5">Joined</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-[11px]">
+                    <StatusBadge status={emp.status} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:text-primary hover:border-primary transition-colors bg-white"
+                        title="View Details"
+                        onClick={() => {
+                          setSelectedEmp(emp)
+                          setModalOpen(true)
+                        }}
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => { setSelectedEmp(emp); setModalOpen(true) }}
+                        className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-600 transition-colors bg-white"
+                        title="Edit Profile"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (confirm(`Archive ${emp.firstName} ${emp.lastName}'s profile?`))
+                            deleteMutation.mutate(emp.id)
+                        }}
+                        className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-600 transition-colors bg-white"
+                        title="Delete Profile"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {employees.length === 0 && !isLoading && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-slate-500">
+                    No employees found for current filters.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Simple pagination */}
+        {meta.total > LIMIT && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-slate-200 text-xs text-slate-500">
+            <span>
+              Page {page} of {Math.ceil((meta.total || 0) / LIMIT) || 1}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1 rounded-lg border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 bg-white"
+              >
+                Previous
+              </button>
+              <button
+                disabled={page >= Math.ceil((meta.total || 0) / LIMIT)}
+                onClick={() => setPage((p) => p + 1)}
+                className="px-3 py-1 rounded-lg border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 bg-white"
+              >
+                Next
+              </button>
+            </div>
           </div>
         )}
-      </AnimatePresence>
+      </GlassCard>
+      
+      {/* Hidden file input for import */}
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".xlsx,.xls,.csv"
+        className="hidden"
+        onChange={async (e) => {
+          const file = e.target.files?.[0]
+          if (!file) return
+          try {
+            await employeesApi.bulkUpload(file)
+            toast.success('Employees imported')
+            qc.invalidateQueries({ queryKey: ['employees'] })
+          } catch {
+            toast.error('Import failed')
+          } finally {
+            e.target.value = ''
+          }
+        }}
+      />
+
+      {/* Employee full profile modal */}
+      {modalOpen && selectedEmp && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl">
+            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 text-sm font-bold overflow-hidden">
+                  {selectedEmp.avatar ? (
+                    <img src={selectedEmp.avatar} className="w-full h-full object-cover" />
+                  ) : (
+                    getInitials(selectedEmp.firstName, selectedEmp.lastName)
+                  )}
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-900">
+                    {selectedEmp.firstName} {selectedEmp.lastName}
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    {selectedEmp.position?.title || 'No title'} ·{' '}
+                    {selectedEmp.department?.name || 'Unassigned'}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                <XCircle className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+              <div className="space-y-3">
+                <div>
+                  <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    Basic details
+                  </p>
+                  <div className="mt-1 space-y-1.5 text-slate-700">
+                    <p>ID: {selectedEmp.employeeCode}</p>
+                    <p>Status: {selectedEmp.status}</p>
+                    <p>Employment type: {selectedEmp.employmentType || '—'}</p>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    Contact
+                  </p>
+                  <div className="mt-1 space-y-1.5 text-slate-700">
+                    <p>Email: {selectedEmp.email || '—'}</p>
+                    <p>Personal email: {selectedEmp.personalEmail || '—'}</p>
+                    <p>Phone: {selectedEmp.phone || '—'}</p>
+                    <p>Alternate phone: {selectedEmp.alternatePhone || '—'}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    Organization
+                  </p>
+                  <div className="mt-1 space-y-1.5 text-slate-700">
+                    <p>Department: {selectedEmp.department?.name || '—'}</p>
+                    <p>Position: {selectedEmp.position?.title || '—'}</p>
+                    <p>Manager: {selectedEmp.manager
+                      ? `${selectedEmp.manager.firstName} ${selectedEmp.manager.lastName}`
+                      : '—'}
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    Dates
+                  </p>
+                  <div className="mt-1 space-y-1.5 text-slate-700">
+                    <p>Joining: {formatDate(selectedEmp.dateOfJoining)}</p>
+                    <p>Exit: {formatDate(selectedEmp.dateOfLeaving)}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 md:col-span-2">
+                <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Location & banking
+                </p>
+                <div className="mt-1 grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-700">
+                  <p>Location: {selectedEmp.location || '—'}</p>
+                  <p>City / State: {selectedEmp.city || '—'} {selectedEmp.state || ''}</p>
+                  <p>Bank: {selectedEmp.bankName || '—'}</p>
+                  <p>Account: {selectedEmp.bankAccount || '—'}</p>
+                  <p>IFSC: {selectedEmp.ifscCode || '—'}</p>
+                  <p>PAN: {selectedEmp.pan || '—'}</p>
+                  <p>Aadhaar: {selectedEmp.aadhaar || '—'}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 border-t border-slate-100 flex justify-end">
+              <button
+                onClick={() => setModalOpen(false)}
+                className="px-6 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

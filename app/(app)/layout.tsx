@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useAuthStore, useAppStore } from '@/lib/store'
 import { Sidebar } from '@/components/layout/sidebar'
 import { Header } from '@/components/layout/header'
@@ -11,15 +11,41 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuthStore()
   const { sidebarOpen } = useAppStore()
   const router = useRouter()
-  const pathname = usePathname()
   const [mounted, setMounted] = useState(false)
+  const [hasStoredSession, setHasStoredSession] = useState<boolean | null>(null)
 
+  // LocalStorage से persisted session पढ़ना (refresh पर login से बचाने के लिए)
   useEffect(() => {
     setMounted(true)
-    if (!isAuthenticated) router.push('/login')
-  }, [isAuthenticated, router])
+    if (typeof window === 'undefined') return
+    try {
+      const raw = window.localStorage.getItem('auth-storage')
+      if (!raw) {
+        setHasStoredSession(false)
+        return
+      }
+      const parsed = JSON.parse(raw)
+      const token = parsed?.state?.token
+      setHasStoredSession(!!token)
+    } catch {
+      setHasStoredSession(false)
+    }
+  }, [])
 
-  if (!mounted || !isAuthenticated) {
+  // सिर्फ तब /login पर भेजें जब कोई stored token न हो और user भी authenticated न हो
+  useEffect(() => {
+    if (!mounted || hasStoredSession === null) return
+    if (!isAuthenticated && !hasStoredSession) {
+      router.push('/login')
+    }
+  }, [mounted, hasStoredSession, isAuthenticated, router])
+
+  // Store hydrate होने तक loader, लेकिन redirect नहीं
+  if (
+    !mounted ||
+    hasStoredSession === null ||
+    (hasStoredSession && !isAuthenticated)
+  ) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -41,9 +67,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       >
         <Header />
         <main className="flex-1 p-6 overflow-auto">
-          <div className="max-w-[1600px] mx-auto animate-in">
-            {children}
-          </div>
+          <div className="max-w-[1600px] mx-auto animate-in">{children}</div>
         </main>
       </div>
     </div>

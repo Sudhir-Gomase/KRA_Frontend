@@ -1,5 +1,4 @@
 import { Award, Zap, Activity, Shield, Target, Cpu, RefreshCw, BarChart3, Star, Clock } from 'lucide-react'
-import { motion } from 'framer-motion'
 import { GlassCard } from '@/components/ui/glass-card'
 
 const iterations = [
@@ -29,18 +28,16 @@ export default function AppraisalsPage() {
         </div>
 
         <div className="flex items-center gap-4">
-           <motion.button 
-             whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }}
+           <button 
              className="px-8 py-4 rounded-2xl bg-white/5 border border-white/10 text-[10px] font-black text-white uppercase tracking-widest hover:bg-white/10 transition-all flex items-center gap-3 shadow-xl"
            >
              <Clock className="w-4 h-4 text-slate-400" /> Historical Logs
-           </motion.button>
-           <motion.button 
-             whileHover={{ scale: 1.05, y: -4, boxShadow: '0 20px 40px rgba(99, 102, 241, 0.4)' }} whileTap={{ scale: 0.98 }}
+           </button>
+           <button 
              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white text-[11px] font-black uppercase tracking-widest border border-white/20 flex items-center gap-3"
            >
              <Zap className="w-4 h-4 text-indigo-200" /> Initialize Iteration
-           </motion.button>
+           </button>
         </div>
       </div>
 
@@ -79,14 +76,9 @@ export default function AppraisalsPage() {
              </div>
           </div>
 
-          <div className="space-y-4">
-            {iterations.map((iter, idx) => (
-              <motion.div 
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                key={iter.id}
-              >
+              <div className="space-y-4">
+            {iterations.map((iter) => (
+              <div key={iter.id}>
                 <GlassCard className="p-6 group cursor-pointer hover:bg-white/[0.03] transition-all border-white/5 hover:border-white/10">
                   <div className="flex flex-col md:flex-row items-center gap-8">
                     <div className="flex-1 space-y-4 w-full">
@@ -112,12 +104,10 @@ export default function AppraisalsPage() {
                              <span className="text-indigo-400">{iter.progress}%</span>
                           </div>
                           <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
-                             <motion.div 
-                               initial={{ width: 0 }}
-                               animate={{ width: `${iter.progress}%` }}
-                               transition={{ duration: 1.5, ease: "easeOut", delay: 0.5 + idx * 0.1 }}
-                               className={`h-full bg-gradient-to-r ${iter.status === 'COMPLETED' ? 'from-emerald-500 to-teal-500' : 'from-indigo-500 via-purple-500 to-indigo-600'} rounded-full`}
-                             />
+                            <div 
+                              className={`h-full bg-gradient-to-r ${iter.status === 'COMPLETED' ? 'from-emerald-500 to-teal-500' : 'from-indigo-500 via-purple-500 to-indigo-600'} rounded-full`}
+                              style={{ width: `${iter.progress}%` }}
+                            />
                           </div>
                        </div>
                     </div>
@@ -128,7 +118,7 @@ export default function AppraisalsPage() {
                     </div>
                   </div>
                 </GlassCard>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -156,12 +146,11 @@ export default function AppraisalsPage() {
                     </div>
                  </div>
                  
-                 <motion.button 
-                   whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                 <button 
                    className="w-full py-3.5 rounded-2xl bg-white/5 border border-white/5 text-[10px] font-black text-slate-300 uppercase tracking-widest hover:bg-white/10 transition-all shadow-inner"
                  >
                     Recalibrate Vector
-                 </motion.button>
+                 </button>
               </div>
            </GlassCard>
 

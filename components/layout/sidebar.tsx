@@ -2,34 +2,23 @@
 
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
-  LayoutDashboard, Users, Building2, Briefcase, GitBranch,
-  Target, ListTodo, Award, Megaphone, Settings, ChevronLeft, ChevronRight,
-  TrendingUp, BarChart3, Waves, Radio, Zap
+  LayoutDashboard, Users, Building2, Briefcase,
+  Award, Megaphone, Settings, ChevronLeft, ChevronRight,
+  BarChart3, Zap, ShieldCheck
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore, useAppStore } from '@/lib/store'
 
 const hrmsNav = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'Employees', href: '/hrms/employees', icon: Users },
-  { label: 'Departments', href: '/hrms/departments', icon: Building2 },
+  { label: 'Employee Directory', href: '/hrms/employees', icon: Users },
+  { label: 'Org Hierarchy', href: '/hrms/org-chart', icon: Building2 },
   { label: 'Positions', href: '/hrms/positions', icon: Briefcase },
-  { label: 'Org Chart', href: '/hrms/org-chart', icon: Award },
   { label: 'Announcements', href: '/hrms/announcements', icon: Megaphone },
-  { label: 'Appraisals', href: '/hrms/appraisals', icon: Award },
-]
-
-const performanceNav = [
-  { label: 'Performance', href: '/performance', icon: TrendingUp },
-  { label: 'Objectives', href: '/performance/objectives', icon: Target },
-  { label: 'Key Results', href: '/performance/key-results', icon: Award },
-  { label: 'Blockers', href: '/performance/blockers', icon: Radio },
-  { label: 'Analytics', href: '/performance/analytics', icon: BarChart3 },
-  { label: 'Tasks', href: '/performance/tasks', icon: ListTodo },
-  { label: 'Check-ins', href: '/performance/checkins', icon: Waves },
-  { label: 'Action Plans', href: '/performance/action-plans', icon: GitBranch },
+  { label: 'Analytics', href: '/analytics', icon: BarChart3 },
+  { label: 'Access Control', href: '/access-control', icon: ShieldCheck },
+  { label: 'Admin Center', href: '/dashboard', icon: Award },
 ]
 
 function NavItem({ item, collapsed }: { item: any; collapsed: boolean }) {
@@ -39,8 +28,7 @@ function NavItem({ item, collapsed }: { item: any; collapsed: boolean }) {
 
   return (
     <Link href={item.href}>
-      <motion.div
-        whileTap={{ scale: 0.98 }}
+      <div
         className={cn(
           'relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 group mb-1',
           isActive 
@@ -57,7 +45,7 @@ function NavItem({ item, collapsed }: { item: any; collapsed: boolean }) {
         {!collapsed && (
           <span className="truncate">{item.label}</span>
         )}
-      </motion.div>
+      </div>
     </Link>
   )
 }
@@ -69,21 +57,14 @@ export function Sidebar() {
 
   return (
     <>
-      <AnimatePresence>
-        {sidebarOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+      {sidebarOpen && (
+          <div
             className="fixed inset-0 bg-slate-900/10 backdrop-blur-sm z-30 lg:hidden"
             onClick={toggleSidebar}
           />
         )}
-      </AnimatePresence>
 
-      <motion.aside
-        initial={false}
-        animate={{ width: sidebarOpen ? 260 : 80 }}
+      <aside
         className={cn(
           'fixed top-0 left-0 h-full z-40 flex flex-col transition-all duration-300',
           'bg-white/80 backdrop-blur-xl border-r border-slate-200 shadow-sm',
@@ -99,18 +80,14 @@ export function Sidebar() {
           </div>
           
           {!collapsed && (
-            <motion.div 
-              initial={{ opacity: 0, x: -5 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="overflow-hidden"
-            >
+            <div className="overflow-hidden">
               <div className="font-bold text-base tracking-tight text-slate-900">
                 Nexus OS
               </div>
               <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
                 Enterprise Suite
               </div>
-            </motion.div>
+            </div>
           )}
         </div>
 
@@ -127,24 +104,12 @@ export function Sidebar() {
           </div>
 
           <div className="space-y-1">
-            {!collapsed && (
-              <div className="px-2 mb-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Performance</span>
-              </div>
-            )}
-            {performanceNav.map((item) => (
-              <NavItem key={item.href} item={item} collapsed={collapsed} />
-            ))}
-          </div>
-
-          <div className="space-y-1">
             <NavItem item={{ label: 'Settings', href: '/settings', icon: Settings }} collapsed={collapsed} />
           </div>
         </div>
 
         <div className="p-4 border-t border-slate-100">
-          <motion.div 
-            layout
+          <div 
             className={cn(
               "flex items-center gap-3 p-2 rounded-xl bg-slate-50 border border-slate-100",
               collapsed && "justify-center"
@@ -164,7 +129,7 @@ export function Sidebar() {
                 </div>
               </div>
             )}
-          </motion.div>
+          </div>
         </div>
 
         <button
@@ -173,7 +138,7 @@ export function Sidebar() {
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
-      </motion.aside>
+      </aside>
     </>
   )
 }

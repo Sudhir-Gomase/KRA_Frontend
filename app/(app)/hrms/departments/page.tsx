@@ -6,7 +6,6 @@ import { departmentsApi } from '@/lib/api'
 import { Building2, Plus, Trash2, Edit, Users, ChevronRight, RefreshCw, X, CheckCircle2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { cn } from '@/lib/utils'
-import { motion, AnimatePresence } from 'framer-motion'
 import { GlassCard } from '@/components/ui/glass-card'
 
 function DeptCard({ dept, onEdit, onDelete, depth = 0 }: any) {
@@ -69,20 +68,13 @@ function DeptCard({ dept, onEdit, onDelete, depth = 0 }: any) {
         </div>
       </div>
       
-      <AnimatePresence>
-        {expanded && hasChildren && (
-          <motion.div 
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
+      {expanded && hasChildren && (
+          <div className="overflow-hidden">
             {dept.children.map((child: any) => (
               <DeptCard key={child.id} dept={child} onEdit={onEdit} onDelete={onDelete} depth={depth + 1} />
             ))}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   )
 }
@@ -105,12 +97,8 @@ function DeptModal({ open, onClose, dept, allDepts }: any) {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onClose} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="relative bg-white border border-slate-200 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden"
-      >
+      <div onClick={onClose} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
+      <div className="relative bg-white border border-slate-200 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between p-8 border-b border-slate-100 text-slate-900">
           <h2 className="text-xl font-bold tracking-tight">{dept ? 'Edit Department' : 'New Department'}</h2>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-all">
@@ -176,7 +164,7 @@ function DeptModal({ open, onClose, dept, allDepts }: any) {
             {dept ? 'Save Changes' : 'Create Department'}
           </button>
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ThemeProvider } from 'next-themes'
 import { Toaster } from 'react-hot-toast'
 import { useState } from 'react'
-import { ModernConfig } from '@/lib/theme-config'
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient({
@@ -24,9 +23,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
         enableSystem
         disableTransitionOnChange={false}
       >
-        <ModernConfig>
+        <div className="min-h-screen bg-slate-50 text-slate-900">
           {children}
-        </ModernConfig>
+        </div>
         <Toaster
           position="top-right"
           toastOptions={{

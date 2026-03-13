@@ -10,11 +10,6 @@ import {
   Activity, ShieldCheck, Cpu, Globe, Rocket, Sparkles
 } from 'lucide-react'
 import { cn, formatNumber, getStatusBadgeClass } from '@/lib/utils'
-import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend
-} from 'recharts'
-import { motion, Reorder, AnimatePresence } from 'framer-motion'
 import { GlassCard } from '@/components/ui/glass-card'
 
 const StatusBadge = ({ status }: { status: string }) => (
@@ -61,34 +56,6 @@ function StatCard({ title, value, subtitle, icon: Icon, trend, color = 'indigo' 
         </div>
       </div>
     </GlassCard>
-  )
-}
-
-function ProgressRing({ progress }: { progress: number }) {
-  const radius = 54
-  const circumference = 2 * Math.PI * radius
-  const strokeDashoffset = circumference - (progress / 100) * circumference
-  
-  const color = progress >= 70 ? '#10b981' : progress >= 40 ? '#3b82f6' : progress >= 20 ? '#f59e0b' : '#ef4444'
-
-  return (
-    <div className="relative w-28 h-28 flex items-center justify-center">
-      <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
-        <circle cx="60" cy="60" r={radius} fill="none" stroke="#f1f5f9" strokeWidth="8" />
-        <motion.circle
-          cx="60" cy="60" r={radius} fill="none" stroke={color} strokeWidth="8"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-        />
-      </svg>
-      <div className="absolute text-center">
-        <div className="text-xl font-bold text-slate-900">{Math.round(progress)}%</div>
-        <div className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Stability</div>
-      </div>
-    </div>
   )
 }
 
@@ -146,11 +113,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-10 pb-12">
       {/* Hero Header Section */}
-      <motion.div 
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-sm"
-      >
+      <div className="relative rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-sm">
         
         <div className="relative z-10 p-10 flex flex-col md:flex-row items-center justify-between gap-10">
           <div className="flex-1 space-y-4">
@@ -195,150 +158,99 @@ export default function DashboardPage() {
              </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Stats Grid */}
-      <Reorder.Group 
-        axis="x" 
-        values={statOrder} 
-        onReorder={setStatOrder} 
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-      >
-        {statOrder.map((key) => {
-          if (isAdmin) {
-            if (key === 'employees') return (
-              <Reorder.Item key="employees" value="employees">
-                <StatCard
-                  title="Total Workforce"
-                  value={formatNumber(hrmsAnalytics?.total)}
-                  subtitle={`${formatNumber(hrmsAnalytics?.active || 0)} active members`}
-                  icon={Users} color="indigo" trend={12}
-                />
-              </Reorder.Item>
-            )
-            if (key === 'units') return (
-              <Reorder.Item key="units" value="units">
-                <StatCard
-                  title="Departments"
-                  value={formatNumber(hrmsAnalytics?.totalUnits || 0)}
-                  subtitle="Enterprise structure"
-                  icon={Globe} color="cyan" trend={4}
-                />
-              </Reorder.Item>
-            )
-            if (key === 'teams') return (
-              <Reorder.Item key="teams" value="teams">
-                <StatCard
-                  title="Active Teams"
-                  value={formatNumber(hrmsAnalytics?.totalTeams || 0)}
-                  subtitle="Project groups"
-                  icon={Target} color="emerald" trend={-2}
-                />
-              </Reorder.Item>
-            )
-            if (key === 'leaders') return (
-              <Reorder.Item key="leaders" value="leaders">
-                <StatCard
-                  title="Leadership"
-                  value={formatNumber(hrmsAnalytics?.leadershipCount || 0)}
-                  subtitle="Management team"
-                  icon={Rocket} color="amber" trend={8}
-                />
-              </Reorder.Item>
-            )
-          } 
-          return null
-        })}
-      </Reorder.Group>
+      {/* Summary cards */}
+      {isAdmin && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+          <StatCard
+            title="Org Units"
+            value={formatNumber(hrmsAnalytics?.totalOrgUnits || hrmsAnalytics?.totalUnits || 0)}
+            subtitle="Divisions, departments & teams"
+            icon={Building2} color="indigo" trend={0}
+          />
+          <StatCard
+            title="Total Employees"
+            value={formatNumber(hrmsAnalytics?.total || 0)}
+            subtitle={`${formatNumber(hrmsAnalytics?.active || 0)} active`}
+            icon={Users} color="emerald" trend={0}
+          />
+          <StatCard
+            title="Leadership Team"
+            value={formatNumber(hrmsAnalytics?.leadershipTeamCount || 0)}
+            subtitle="Direct reports to CEO"
+            icon={Rocket} color="amber" trend={0}
+          />
+          <StatCard
+            title="CXOs"
+            value={formatNumber(hrmsAnalytics?.cxoCount || 0)}
+            subtitle="Executive leadership"
+            icon={Star} color="violet" trend={0}
+          />
+          <StatCard
+            title="Movement (This Month)"
+            value={`${formatNumber(hrmsAnalytics?.movement?.hiredThisMonth || 0)} / ${formatNumber(hrmsAnalytics?.movement?.leftThisMonth || 0)}`}
+            subtitle="Hired / Left"
+            icon={AlertCircle} color="rose" trend={0}
+          />
+        </div>
+      )}
 
-      {/* Main Visuals */}
+      {/* Main Visuals - simplified, no charts for better performance */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Growth Analytics */}
         <GlassCard className="p-8">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between mb-6">
             <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
               <Activity className="w-4 h-4 text-primary" />
-              Personnel Growth
+              Workforce Overview
             </h3>
-            <div className="flex gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-primary" />
-              <div className="w-2 h-2 rounded-full bg-slate-200" />
-            </div>
           </div>
-          <ResponsiveContainer width="100%" height={300}>
-            <AreaChart data={hrmsAnalytics?.charts?.employeeGrowth || []} margin={{ left: -20, bottom: 0 }}>
-              <defs>
-                <linearGradient id="colorInd" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.1} />
-                  <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} dy={10} />
-              <YAxis tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} dx={-10} />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: '#fff', 
-                  border: '1px solid #e2e8f0', 
-                  borderRadius: '12px',
-                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
-                }} 
-              />
-              <Area type="monotone" dataKey="added" stroke="var(--primary)" strokeWidth={3} fillOpacity={1} fill="url(#colorInd)" />
-            </AreaChart>
-          </ResponsiveContainer>
+          <div className="space-y-3 text-sm text-slate-600">
+            <p>
+              <span className="font-semibold text-slate-900">
+                {formatNumber(hrmsAnalytics?.total || 0)} employees
+              </span>{' '}
+              in the organization, with{' '}
+              <span className="font-semibold text-emerald-600">
+                {formatNumber(hrmsAnalytics?.active || 0)} active
+              </span>{' '}
+              profiles.
+            </p>
+            <p>
+              Departments:{" "}
+              <span className="font-semibold">
+                {formatNumber(hrmsAnalytics?.totalUnits || 0)}
+              </span>, Teams:{" "}
+              <span className="font-semibold">
+                {formatNumber(hrmsAnalytics?.totalTeams || 0)}
+              </span>.
+            </p>
+            <p className="text-xs text-slate-500">
+              Detailed trend and distribution charts can be added later if needed; current view is
+              optimized for speed and clarity.
+            </p>
+          </div>
         </GlassCard>
 
-        {/* Distribution */}
         <GlassCard className="p-8">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between mb-6">
             <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              Role Distribution
+              Role Summary
             </h3>
           </div>
-          <div className="flex flex-col md:flex-row items-center gap-10 min-h-[300px]">
-            <div className="w-full md:w-1/2 h-[300px] relative">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie 
-                    data={hrmsAnalytics?.charts?.positionDistribution || []} 
-                    cx="50%" cy="50%" 
-                    innerRadius={75} outerRadius={110} 
-                    paddingAngle={4} dataKey="value"
-                    stroke="none"
-                  >
-                    {(hrmsAnalytics?.charts?.positionDistribution || []).map((_: any, index: number) => (
-                      <Cell key={index} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px' }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                 <div className="text-3xl font-bold text-slate-900">{hrmsAnalytics?.total || 0}</div>
-                 <div className="text-[8px] text-slate-400 font-bold uppercase tracking-wider">Total Staff</div>
-              </div>
-            </div>
-            
-            <div className="flex-1 w-full max-h-[300px] overflow-y-auto pr-2 custom-scrollbar space-y-2">
-               {(hrmsAnalytics?.charts?.positionDistribution || [])
-                  .sort((a:any, b:any) => b.value - a.value)
-                  .map((pos: any, idx: number) => (
-                  <div 
-                    key={pos.name} 
-                    className="flex items-center justify-between p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 transition-colors group"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
-                      <span className="text-[11px] font-medium text-slate-600 group-hover:text-slate-900 transition-colors capitalize">{pos.name}</span>
-                    </div>
-                    <span className="text-[11px] font-bold tabular-nums text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">{pos.value}</span>
-                  </div>
-                ))}
-            </div>
+          <div className="space-y-3 text-sm text-slate-600">
+            <p>
+              Leadership roles:{' '}
+              <span className="font-semibold">
+                {formatNumber(hrmsAnalytics?.leadershipCount || 0)}
+              </span>
+              .
+            </p>
+            <p className="text-xs text-slate-500">
+              This view focuses on key numbers instead of heavy visualizations to keep the dashboard
+              fast and easy to read.
+            </p>
           </div>
         </GlassCard>
       </div>

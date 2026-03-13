@@ -1,8 +1,6 @@
 'use client'
 
-import { useTheme } from 'next-themes'
 import { useRouter } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
 import { Moon, Sun, Bell, Search, Menu, LogOut, User, Settings, ChevronDown, Building2 } from 'lucide-react'
 import { useAuthStore, useAppStore } from '@/lib/store'
 import { authApi } from '@/lib/api'
@@ -11,7 +9,6 @@ import toast from 'react-hot-toast'
 import Link from 'next/link'
 
 export function Header() {
-  const { theme, setTheme } = useTheme()
   const { user, clearAuth } = useAuthStore()
   const { toggleSidebar } = useAppStore()
   const router = useRouter()
@@ -63,15 +60,6 @@ export function Header() {
 
       {/* Right */}
       <div className="flex items-center gap-3 relative z-10">
-        {/* Theme toggle */}
-        <button
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="p-2.5 rounded-xl text-slate-500 hover:text-primary hover:bg-slate-100 transition-all"
-          title="Toggle theme"
-        >
-          {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-        </button>
-
         {/* Notifications */}
         <div className="relative">
           <Link href="/notifications" className="p-2.5 rounded-xl text-slate-500 hover:text-primary hover:bg-slate-100 transition-all block">
@@ -100,14 +88,8 @@ export function Header() {
             <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-300 ${profileOpen ? 'rotate-180' : ''}`} />
           </button>
 
-          <AnimatePresence>
-            {profileOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                className="absolute right-0 top-full mt-2 w-60 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-1.5"
-              >
+          {profileOpen && (
+              <div className="absolute right-0 top-full mt-2 w-60 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-1.5">
                 <div className="px-3 py-3 mb-1 border-b border-slate-100">
                   <div className="font-semibold text-slate-900 text-sm">{user?.firstName} {user?.lastName}</div>
                   <div className="text-[10px] text-slate-400 mt-0.5">{user?.email}</div>
@@ -138,9 +120,8 @@ export function Header() {
                     Logout
                   </button>
                 </div>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
         </div>
       </div>
     </header>
